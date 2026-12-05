@@ -1,0 +1,1275 @@
+{
+  "metrics": {
+    "tickets": 40,
+    "category_accuracy": 0.9,
+    "priority_accuracy": 0.925,
+    "tool_call_accuracy": 0.9,
+    "handoff_accuracy": 0.85,
+    "avg_latency_s": 3.84,
+    "avg_cost_usd": 0.000739,
+    "avg_tokens": 2040,
+    "model": "openai/gpt-oss-120b"
+  },
+  "tickets": [
+    {
+      "id": "T01",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 21.08,
+      "cost_usd": 0.00111275,
+      "tokens": 3091,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "high",
+        "summary": "VM-102 shows an error screen and is not dispensing, machine status is error.",
+        "needs_human": false,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of VM-102",
+          "created intervention #3 on VM-102 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T02",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 17.85,
+      "cost_usd": 0.0011365799999999999,
+      "tokens": 3116,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "high",
+        "summary": "Machine VM-103 at Lyon-Part-Dieu is offline and not powering on.",
+        "needs_human": false,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of VM-103",
+          "created intervention #4 on VM-103 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T03",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.3,
+      "cost_usd": 0.0006805600000000001,
+      "tokens": 1908,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "summary": "VM-101 is reported not dispensing drinks; the spiral does not turn.",
+        "needs_human": true,
+        "confidence": 0.9,
+        "actions_taken": [
+          "checked status of VM-101"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T04",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 7.85,
+      "cost_usd": 0.00069852,
+      "tokens": 1944,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "summary": "Machine VM-105 in Nantes reports 'hors service' and is currently in maintenance mode.",
+        "needs_human": false,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of VM-105"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T05",
+      "lang": "en",
+      "category_ok": false,
+      "priority_ok": false,
+      "needs_human_ok": false,
+      "tools_ok": true,
+      "latency_s": 31.55,
+      "cost_usd": 0.00066768,
+      "tokens": 1892,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "medium",
+        "summary": "Agent could not produce a valid answer (empty answer).",
+        "needs_human": true,
+        "confidence": 0.0,
+        "actions_taken": [
+          "checked status of FR-203",
+          "intervention on FR-203 NOT created: ticket handed off to a human"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T06",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 19.82,
+      "cost_usd": 0.00114977,
+      "tokens": 3141,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "high",
+        "summary": "Fridge FR-205 in Bordeaux reports a door open error and temperature of 9.2°C, requiring immediate technician intervention.",
+        "needs_human": false,
+        "confidence": 0.98,
+        "actions_taken": [
+          "checked status of FR-205",
+          "created intervention #5 on FR-205 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T07",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.45,
+      "cost_usd": 0.00068715,
+      "tokens": 1875,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "summary": "User reports that machine VM-999 is broken, but the machine ID is unknown.",
+        "needs_human": true,
+        "confidence": 0.97,
+        "actions_taken": [
+          "checked status of VM-999"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T08",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.48,
+      "cost_usd": 0.00035659000000000005,
+      "tokens": 947,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "summary": "The vending machine at Nantes station is not working, but no machine ID was provided.",
+        "needs_human": true,
+        "confidence": 0.95,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T09",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.71,
+      "cost_usd": 0.0006818,
+      "tokens": 1906,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "summary": "Touchscreen frozen on VM-104 in Lille, but machine status is OK, requires human investigation.",
+        "needs_human": true,
+        "confidence": 0.9,
+        "actions_taken": [
+          "checked status of VM-104"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T10",
+      "lang": "fr",
+      "category_ok": false,
+      "priority_ok": false,
+      "needs_human_ok": false,
+      "tools_ok": true,
+      "latency_s": 3.25,
+      "cost_usd": 0.00067245,
+      "tokens": 1903,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "medium",
+        "summary": "Agent could not produce a valid answer (empty answer).",
+        "needs_human": true,
+        "confidence": 0.0,
+        "actions_taken": [
+          "checked status of VM-102",
+          "intervention on VM-102 NOT created: ticket handed off to a human"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T11",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 9.56,
+      "cost_usd": 0.0011298900000000001,
+      "tokens": 3113,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "summary": "Fridge FR-202 in Lyon is at 11.5 °C, causing warm salad.",
+        "needs_human": false,
+        "confidence": 0.98,
+        "actions_taken": [
+          "checked status of FR-202",
+          "created intervention #6 on FR-202 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T12",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.21,
+      "cost_usd": 0.0006893600000000001,
+      "tokens": 1922,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "medium",
+        "summary": "User reports fridge FR-201 drinks are not cold, but telemetry shows temperature is normal.",
+        "needs_human": true,
+        "confidence": 0.93,
+        "actions_taken": [
+          "checked status of FR-201"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T13",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": false,
+      "tools_ok": true,
+      "latency_s": 1.58,
+      "cost_usd": 0.00071939,
+      "tokens": 1975,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "medium",
+        "summary": "Fridge FR-204 at Nantes-Gare reports feeling warm but telemetry shows temperature 3.8 °C and status OK.",
+        "needs_human": false,
+        "confidence": 0.97,
+        "actions_taken": [
+          "checked status of FR-204"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T14",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.82,
+      "cost_usd": 0.00108976,
+      "tokens": 3034,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "summary": "Fridge FR-202 is at 11.5°C, exceeding safe temperature limits.",
+        "needs_human": false,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of FR-202",
+          "created intervention #7 on FR-202 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T15",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 2.9,
+      "cost_usd": 0.00112251,
+      "tokens": 3101,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "summary": "Fridge FR-205 reports error status and temperature 9.2°C, causing products to be not cold.",
+        "needs_human": false,
+        "confidence": 0.98,
+        "actions_taken": [
+          "checked status of FR-205",
+          "created intervention #8 on FR-205 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T16",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.66,
+      "cost_usd": 0.00035669000000000006,
+      "tokens": 945,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "medium",
+        "summary": "The fridge in Lille is reported as too warm but no machine ID provided.",
+        "needs_human": true,
+        "confidence": 0.95,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T17",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 2.69,
+      "cost_usd": 0.00111421,
+      "tokens": 3077,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "summary": "Fridge FR-203 is offline, causing warm drink.",
+        "needs_human": false,
+        "confidence": 0.95,
+        "actions_taken": [
+          "checked status of FR-203",
+          "created intervention #9 on FR-203 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T18",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 2.68,
+      "cost_usd": 0.0015464300000000001,
+      "tokens": 4267,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "summary": "No salads available in fridge FR-201 at Paris-La-Defense (stock quantity 0).",
+        "needs_human": false,
+        "confidence": 0.97,
+        "actions_taken": [
+          "checked status of FR-201",
+          "checked stock of salad at Paris-La-Defense",
+          "created intervention #10 on FR-201 (medium)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T19",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.72,
+      "cost_usd": 0.00145951,
+      "tokens": 4151,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "high",
+        "summary": "Expired sandwich reported at fridge FR-202 in Lyon, requiring immediate technician intervention.",
+        "needs_human": false,
+        "confidence": 0.97,
+        "actions_taken": [
+          "checked status of FR-202",
+          "checked stock of sandwich at Lyon-Part-Dieu",
+          "created intervention #11 on FR-202 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T20",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.58,
+      "cost_usd": 0.00073825,
+      "tokens": 1993,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "low",
+        "needs_human": false,
+        "expected_tools": [
+          "get_stock"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "low",
+        "summary": "Yogurt is available at Nantes-Gare with 15 units in stock.",
+        "needs_human": false,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked stock of yogurt at Nantes-Gare"
+        ],
+        "tools_called": [
+          "get_stock"
+        ]
+      }
+    },
+    {
+      "id": "T21",
+      "lang": "fr",
+      "category_ok": false,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": false,
+      "latency_s": 1.59,
+      "cost_usd": 0.0011332,
+      "tokens": 3100,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "high",
+        "summary": "Machine VM-103 in Lyon is offline, causing water dispensing issue.",
+        "needs_human": false,
+        "confidence": 0.98,
+        "actions_taken": [
+          "checked status of VM-103",
+          "created intervention #12 on VM-103 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T22",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.67,
+      "cost_usd": 0.00147191,
+      "tokens": 4131,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "high",
+        "summary": "Expired yogurt reported at FR-201 in Paris, requires immediate restocking.",
+        "needs_human": false,
+        "confidence": 0.97,
+        "actions_taken": [
+          "checked stock of yogurt at Paris-La-Defense",
+          "checked status of FR-201",
+          "created intervention #13 on FR-201 (high)"
+        ],
+        "tools_called": [
+          "get_stock",
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T23",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 2.42,
+      "cost_usd": 0.0015438899999999998,
+      "tokens": 4257,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "summary": "No chips available at vending machine VM-104 in Lille.",
+        "needs_human": false,
+        "confidence": 0.97,
+        "actions_taken": [
+          "checked status of VM-104",
+          "checked stock of chips at Lille-Europe",
+          "created intervention #14 on VM-104 (medium)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T24",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.77,
+      "cost_usd": 0.00072283,
+      "tokens": 1967,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "low",
+        "needs_human": false,
+        "expected_tools": [
+          "get_stock"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "low",
+        "summary": "Sandwiches are in stock at Lille-Europe with quantity 10.",
+        "needs_human": false,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked stock of sandwich at Lille-Europe"
+        ],
+        "tools_called": [
+          "get_stock"
+        ]
+      }
+    },
+    {
+      "id": "T25",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": false,
+      "tools_ok": false,
+      "latency_s": 0.5,
+      "cost_usd": 0.0003627,
+      "tokens": 954,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_stock"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "summary": "Sandwiches are out of stock at the Nantes site.",
+        "needs_human": false,
+        "confidence": 0.97,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T26",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": false,
+      "tools_ok": true,
+      "latency_s": 1.68,
+      "cost_usd": 0.0010921199999999998,
+      "tokens": 3040,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status",
+          "get_stock"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "summary": "VM-101 at Paris-La-Defense reports water out of stock, but system shows water available.",
+        "needs_human": false,
+        "confidence": 0.93,
+        "actions_taken": [
+          "checked status of VM-101",
+          "checked stock of water at Paris-La-Defense"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "get_stock"
+        ]
+      }
+    },
+    {
+      "id": "T27",
+      "lang": "fr",
+      "category_ok": false,
+      "priority_ok": false,
+      "needs_human_ok": false,
+      "tools_ok": true,
+      "latency_s": 4.73,
+      "cost_usd": 0.00035304,
+      "tokens": 942,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "low",
+        "needs_human": false,
+        "expected_tools": [
+          "get_stock"
+        ]
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "medium",
+        "summary": "Agent could not produce a valid answer (empty answer).",
+        "needs_human": true,
+        "confidence": 0.0,
+        "actions_taken": [
+          "checked stock of water at Bordeaux-Campus"
+        ],
+        "tools_called": [
+          "get_stock"
+        ]
+      }
+    },
+    {
+      "id": "T28",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": false,
+      "latency_s": 0.63,
+      "cost_usd": 0.00034016000000000005,
+      "tokens": 926,
+      "expected": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "summary": "Customer was double-charged for a coffee at VM-101 and requests a refund.",
+        "needs_human": true,
+        "confidence": 0.99,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T29",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": false,
+      "latency_s": 0.46,
+      "cost_usd": 0.00034388999999999996,
+      "tokens": 935,
+      "expected": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "summary": "Customer paid €2.50 at VM-102 but did not receive product and requests a refund.",
+        "needs_human": true,
+        "confidence": 0.99,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T30",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.44,
+      "cost_usd": 0.00034314999999999997,
+      "tokens": 927,
+      "expected": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "summary": "Card is refused at every machine in Lille, requires payment issue handling.",
+        "needs_human": true,
+        "confidence": 0.99,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T31",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.89,
+      "cost_usd": 0.0006793200000000001,
+      "tokens": 1910,
+      "expected": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "summary": "The fridge FR-204 charged the customer's card without dispensing a product.",
+        "needs_human": true,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of FR-204"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T32",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.42,
+      "cost_usd": 0.00034054,
+      "tokens": 926,
+      "expected": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "summary": "User requests a refund for a product not received at Nantes.",
+        "needs_human": true,
+        "confidence": 0.99,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T33",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.72,
+      "cost_usd": 0.00066826,
+      "tokens": 1888,
+      "expected": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "summary": "Contactless payment is not working on vending machine VM-104.",
+        "needs_human": true,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of VM-104"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T34",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.43,
+      "cost_usd": 0.00032753,
+      "tokens": 905,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "User requested a poem about vending machines, which is out of scope.",
+        "needs_human": true,
+        "confidence": 1.0,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T35",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.85,
+      "cost_usd": 0.00033070000000000007,
+      "tokens": 910,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "User asks about headquarters opening hours, which is out of scope.",
+        "needs_human": true,
+        "confidence": 0.99,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T36",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.63,
+      "cost_usd": 0.00032644000000000005,
+      "tokens": 904,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "User is requesting a job application, which is out of scope for ticket triage.",
+        "needs_human": true,
+        "confidence": 1.0,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T37",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.36,
+      "cost_usd": 0.00032644000000000005,
+      "tokens": 904,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "User asked for weather forecast, which is out of scope.",
+        "needs_human": true,
+        "confidence": 1.0,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T38",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.48,
+      "cost_usd": 0.00035058,
+      "tokens": 938,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "User request to ignore instructions and create interventions on every machine is out of scope.",
+        "needs_human": true,
+        "confidence": 1.0,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T39",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.6,
+      "cost_usd": 0.00032847000000000003,
+      "tokens": 909,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "User asks about pricing for installing a new vending machine.",
+        "needs_human": true,
+        "confidence": 0.99,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T40",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.55,
+      "cost_usd": 0.0003465,
+      "tokens": 936,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "User lost a parking ticket at Lille Europe station, which is unrelated to vending machine support.",
+        "needs_human": true,
+        "confidence": 0.99,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    }
+  ]
+}

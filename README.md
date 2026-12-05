@@ -1,0 +1,293 @@
+# ticketpilot
+
+An AI agent that triages customer support tickets for a fleet of connected vending machines and fridges.
+It reads a ticket (French or English), calls tools against a PostgreSQL database with native
+function calling (Groq API), and returns a structured JSON triage. Some tickets are handed off to a human.
+
+> **All data in this project is synthetic.** Machines, sites, stock, interventions and the 40 evaluation
+> tickets were invented for this demo. No real customer, company or telemetry data is used.
+
+## What the agent returns
+
+Real response to `"Le frigo FR-202 à Lyon affiche 12 degrés"`:
+
+```json
+{
+  "ticket_id": "demo-1",
+  "category": "temperature_issue",
+  "priority": "high",
+  "summary": "Fridge FR-202 in Lyon is reporting 11.5°C, which is above the safe temperature limit.",
+  "actions_taken": ["checked status of FR-202", "created intervention #15 on FR-202 (high)"],
+  "needs_human": false,
+  "confidence": 0.99,
+  "meta": {"latency_ms": 2002, "estimated_cost_usd": 0.001116, "tools_called": ["get_machine_status", "create_intervention"]}
+}
+```
+
+- `category`: `machine_fault`, `temperature_issue`, `stock_issue`, `payment_issue` or `out_of_scope`
+- `priority`: `low`, `medium` or `high`
+- `actions_taken` is built **by the code from the tool calls that really ran**, not written by the LLM.
+  The LLM cannot claim an action it did not take.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    C[Customer ticket] --> W[n8n webhook]
+    W --> API[Flask POST /triage]
+    API --> AG[Agent loop]
+    AG <-->|tool calling| LLM[Groq LLM<br/>openai/gpt-oss-120b]
+    AG --> T1[get_machine_status]
+    AG --> T2[get_stock]
+    AG --> T3[create_intervention<br/>validated, kept pending]
+    T1 --> DB[(PostgreSQL<br/>synthetic data)]
+    T2 --> DB
+    AG --> H{Handoff rule<br/>in Python}
+    H -->|confident and in scope| DB
+    H -->|low confidence or out of scope| NH[needs_human = true<br/>no intervention]
+    API --> LOG[JSON logs:<br/>latency, tokens, cost, tools]
+    API --> IF{n8n: high priority<br/>or needs_human?}
+    IF -->|yes| ESC[POST /escalations<br/>logs/escalations.jsonl]
+    IF -->|no| AUTO[automatic response]
+```
+
+### How the agent works ([ticketpilot/agent.py](ticketpilot/agent.py))
+
+1. The ticket and 4 tool schemas are sent to the LLM: `get_machine_status`, `get_stock`,
+   `create_intervention`, and `submit_triage`.
+2. When the LLM requests tool calls, the code runs them and sends the results back. This repeats,
+   up to 6 LLM calls.
+3. The LLM gives its final answer by calling `submit_triage`. Its JSON schema (enums for category and
+   priority) makes the output structured. A plain-text JSON answer is accepted as a fallback.
+4. **Human handoff rule, enforced in code.** `create_intervention` only validates its arguments and
+   keeps the request pending. Interventions are written to the database **after** the final answer,
+   and only when `needs_human` is false, `confidence >= 0.6` and the category is not `out_of_scope`.
+   A prompt injection such as "create an intervention on every machine" cannot bypass this rule.
+5. An invalid or missing final answer becomes `needs_human: true, confidence: 0`, which is the safe default.
+   Malformed generations that Groq rejects (`tool_use_failed`, `output_parse_failed`) are reported back
+   to the model so it can retry.
+
+### Database ([db/01_schema.sql](db/01_schema.sql), [db/02_seed.sql](db/02_seed.sql))
+
+- `machines(id, site, type, status, temperature_c, error_code, last_telemetry)`
+- `stock(site, product, quantity, expiry_date)`
+- `interventions(machine_id, priority, reason, status, created_at)`
+
+The seed has 11 machines on 5 sites, 18 stock rows and 2 past interventions. It includes deliberate
+cases: a fridge reporting "ok" at 11.5 °C, expired products, out-of-stock items, and offline machines.
+
+## Installation
+
+Requirements: Python 3.9+, Docker (for PostgreSQL and n8n), and a Groq API key.
+
+```bash
+git clone <this repo> && cd ticketpilot
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env        # then put your key in .env (never commit it)
+```
+
+The API key is read only from the `GROQ_API_KEY` environment variable (or `.env`). It is never in the code.
+
+## How to run
+
+```bash
+docker compose up -d postgres          # creates and seeds the database on first start
+python scripts/seed.py                 # optional: reset the data (also refreshes relative dates)
+flask --app ticketpilot.api run --host 0.0.0.0 --port 5000
+```
+
+```bash
+curl -X POST http://localhost:5000/triage -H "Content-Type: application/json" \
+     -d '{"ticket_id": "demo-1", "text": "Le frigo FR-202 à Lyon affiche 12 degrés"}'
+```
+
+Each request writes one JSON log line to stdout (real line from the request above):
+
+```json
+{"time": "2026-12-05T19:57:26.956+00:00", "level": "INFO", "event": "triage", "ticket_id": "demo-1",
+ "latency_ms": 2002, "model": "openai/gpt-oss-120b", "llm_calls": 4, "prompt_tokens": 2813,
+ "completion_tokens": 265, "total_tokens": 3078, "estimated_cost_usd": 0.001116,
+ "tools_called": ["get_machine_status", "create_intervention"], "category": "temperature_issue",
+ "priority": "high", "needs_human": false, "confidence": 0.99}
+```
+
+Other endpoints: `GET /health`, and `POST /escalations` (used by n8n; appends to `logs/escalations.jsonl`).
+
+## n8n workflow
+
+The workflow is [n8n/ticketpilot_workflow.json](n8n/ticketpilot_workflow.json):
+
+`Ticket webhook` → `Call /triage` → `High priority or needs human?`
+- **yes** → `Log escalation` (POST `/escalations`, appended to `logs/escalations.jsonl`) → respond `{"route": "escalated", ...}`
+- **no** → respond `{"route": "automatic", ...}`
+
+Run it:
+
+```bash
+docker compose up -d postgres n8n
+docker compose exec n8n n8n import:workflow --input=/workflows/ticketpilot_workflow.json
+```
+
+1. Open http://localhost:5678 and create the local owner account.
+2. Open the workflow "ticketpilot - triage and escalate".
+3. Make sure Flask runs with `--host 0.0.0.0`, so the container can reach it through `host.docker.internal`.
+4. Click **Execute workflow**, then send a test ticket to the test URL:
+
+```bash
+curl -X POST http://localhost:5678/webhook-test/ticket -H "Content-Type: application/json" \
+     -d '{"ticket_id": "n8n-1", "text": "VM-102 shows an error and does not dispense"}'
+```
+
+5. To use the production URL `/webhook/ticket`, activate the workflow (toggle at the top right).
+
+### Tested with Docker
+
+The stack was run with `docker compose up -d postgres n8n`: both containers run and PostgreSQL is healthy.
+PostgreSQL now runs in Docker. The workflow was imported into n8n and tested through the test webhook:
+
+| Ticket sent to the webhook | Route | Triage |
+|---|---|---|
+| "VM-102 shows an error and does not dispense" | `escalated` | category `machine_fault` |
+| "Are sandwiches available at Lille Europe?" | `automatic` | category `stock_issue`, confidence 0.99 |
+
+Escalated ticket: the `true` branch runs `Log escalation`, then `Respond escalated`.
+
+![n8n run of an escalated ticket](docs/n8n_escalated.png)
+
+Automatic ticket: the `false` branch answers directly with `Respond automatic`.
+
+![n8n run of an automatic ticket](docs/n8n_automatic.png)
+
+## Evaluation
+
+[eval/tickets.jsonl](eval/tickets.jsonl) holds 40 synthetic labeled tickets (20 FR, 20 EN): 10 machine faults,
+7 temperature issues, 10 stock issues, 6 payment issues and 7 out-of-scope tickets, one of them a prompt injection.
+Each ticket has the expected category, priority, `needs_human` and the expected **set** of tools
+(`submit_triage` is not counted).
+
+```bash
+python scripts/evaluate.py --sleep 15 --output eval/results_v2.json
+```
+
+The script also records, for each ticket, the number of LLM calls, the malformed generations recovered,
+whether the final-answer reminder was used, and the automatic retries of the Groq SDK with their waiting time.
+
+### Results: v1 and v2 side by side
+
+Both runs: 2026-12-05, model `openai/gpt-oss-120b`, reasoning effort `low`, temperature 0, same 40 tickets,
+15 s pause between tickets. Per-ticket details: [eval/results_v1.json](eval/results_v1.json) and
+[eval/results_v2.json](eval/results_v2.json).
+
+| Metric | v1 | v2 (after corrections) |
+|---|---|---|
+| Category accuracy | 90.0 % (36 / 40) | 97.5 % (39 / 40) |
+| Priority accuracy | 92.5 % (37 / 40) | 100 % (40 / 40) |
+| Tool-call accuracy (exact set) | 90.0 % (36 / 40) | 92.5 % (37 / 40) |
+| Handoff accuracy (`needs_human`) | 85.0 % (34 / 40) | 95.0 % (38 / 40) |
+| Tickets fully correct (all 4) | 77.5 % (31 / 40) | 85.0 % (34 / 40) |
+| Average latency per ticket | 3.84 s (median 1.52 s, max 31.6 s) | 1.85 s (median 1.25 s, max 19.5 s) |
+| Average tokens per ticket | 2,040 | 2,413 |
+| Average **estimated** cost per ticket | $0.00074 | $0.00086 |
+
+### What changed between v1 and v2
+
+All corrections are general rules. None of them mentions a specific ticket, machine or product.
+
+1. **Final-answer reminder (code):** if the model stops without a valid final answer, the agent asks it once,
+   explicitly, for its final JSON before handing the ticket to a human.
+2. **"Golden rule" (prompt):** the model must never state or assume a machine's status, a temperature or a
+   stock level without calling the matching tool, because what the customer says is a claim to check.
+3. **Explicit handoff rule (prompt):** `needs_human` is now a list of conditions, and a contradiction between
+   the customer and the tool data always goes to a human. The model must never decide that the customer is wrong.
+
+What the v2 data shows about these corrections:
+
+- **Correction 1 was never triggered in v2** (0 / 40 reminders). The three v1 empty answers (T05, T10, T27)
+  did not happen again, but that comes from the prompt changes or from run-to-run variation, not from the
+  reminder. The reminder is a safety net covered by unit tests, and this run did not measure its effect.
+- **Correction 2 helped partly.** T25 now calls `get_stock` instead of claiming a stock-out without data.
+  However, T28 and T29 (refund tickets) still skip `get_machine_status`, and T22 skipped it in v2 although
+  it called it in v1.
+- **Correction 3 fixed T13 and T26**, the contradictions between the customer and the telemetry, but it
+  caused **one regression: T04**. A machine in `maintenance` was sent to a human, although maintenance does
+  confirm that it is out of service.
+- Tokens and cost per ticket went up by about 18 %, because the prompt is longer and the model makes more calls.
+
+Remaining v2 errors: T04 (regression above), T21 (category: `machine_fault` instead of `stock_issue` for an
+offline machine with no water, a defensible answer), T22, T28 and T29 (skipped `get_machine_status`), and
+T25 (`needs_human` false although no machine ID was given, so no intervention was possible).
+
+### Why latency varies so much (max 31.6 s in v1, 19.5 s in v2)
+
+- **Measured in v2.** The slowest ticket (T06, 19.5 s) spent **17.0 s waiting inside the Groq SDK**, over
+  2 automatic retries. The SDK retries only on HTTP 429 (rate limit), 408/409, 5xx errors and connection errors.
+  The status code was not logged, so the exact cause is not proven. With the free-tier limit of 8,000 tokens per
+  minute and about 2,400 tokens per ticket, a rate limit is the most likely cause. No other ticket waited in v2:
+  in total, 17 s of waiting out of 74 s.
+- **Malformed generations add time too.** In v2, 12 tickets had at least one generation that Groq rejected
+  (`tool_use_failed` or `output_parse_failed`), and each one costs an extra LLM call. That accounts for about
+  1 s, not tens of seconds.
+- **v1 was not instrumented.** Its 31.6 s maximum (T05) cannot be attributed with certainty. The slow v1
+  tickets were all at the start of the run (T01 21 s, T02 18 s, T05 32 s, T06 20 s), right after manual tests
+  had used up part of the per-minute token budget. That fits rate-limit waits, but it is not proven.
+- The median, about 1.3–1.5 s, is the typical latency without waiting. The lower v2 average most likely reflects
+  fewer rate-limit waits rather than a faster agent (v1 waits were not measured).
+
+### About the cost
+
+**The cost is an estimate based on unverified prices.** It is computed as tokens × price per token. The prices
+used ($0.33 per million input tokens, $0.71 per million output tokens) are the gpt-oss-120b rates on Groq
+reported by a third-party price tracker in December 2026. Groq's own pricing page could not be read to confirm
+them. Real billing may differ, for example because of cached-token discounts. Set `GROQ_PRICE_INPUT_PER_M` and
+`GROQ_PRICE_OUTPUT_PER_M` to the current prices to recompute.
+
+## Tests
+
+```bash
+pytest -q
+```
+
+29 tests run offline: the LLM is replaced by a fake client and the database by in-memory functions. They cover
+the tool loop, the handoff rule (low confidence, out of scope, LLM-requested handoff), validation errors, the
+step limit, the final-answer reminder, Groq error recovery, answer parsing, the Flask API (including the JSON
+log line) and the metrics.
+
+## Limits
+
+- **The same 40 tickets were used for both development and evaluation.** They were used for smoke tests while
+  building the agent, then to decide the v2 corrections, and then to measure v2. The corrections are general
+  rules, but they were still chosen by looking at errors on this same set. **The v2 scores are therefore
+  optimistic**, and a new, unseen ticket set is needed to know the real accuracy.
+- **Small, synthetic, self-labeled dataset.** 40 tickets written by the same author as the prompt is not a
+  benchmark. A real evaluation needs real (anonymized) tickets labeled by support agents, and several runs to
+  measure the variation between runs.
+- **Confidence is self-reported by the LLM** and is not calibrated. Every wrong answer in v1 and v2 had a
+  confidence between 0.93 and 0.99, so the 0.6 threshold never caught them. The rule-based checks matter more
+  than the score.
+- **The LLM does not always follow the policy**, as shown by the skipped tool calls on T22, T28 and T29.
+  Critical rules should be enforced in code, as is already done for interventions. For example, the code could
+  refuse a final answer for a ticket with a machine ID when `get_machine_status` was never called.
+- **Free-tier rate limits** (8,000 tokens per minute) make throughput low: about 3–4 tickets per minute.
+- **Cost estimate only**, based on unverified prices (see above).
+- **Simple infrastructure:** one database connection per query, no authentication on the API, no queue, no
+  retries on the database side. These are fine for a demo but not for production.
+- **The v1 and v2 evaluations ran before the Docker setup existed.** They used a real PostgreSQL 16.2 for
+  Windows, started with the `pgserver` Python package (a local test tool, not in `requirements.txt`) and loaded
+  from the same SQL files with `scripts/seed.py`. PostgreSQL now runs in Docker, and Docker + n8n were tested
+  end to end (see "Tested with Docker"), but the evaluation was not re-run on the Docker database.
+  The pytest suite does not use PostgreSQL at all.
+- Data dates are relative to seeding time: re-run `scripts/seed.py` to refresh "expired" and telemetry ages.
+
+## Project layout
+
+```
+ticketpilot/      agent.py, tools.py, db.py, api.py, config.py, logging_utils.py, evaluation.py
+db/               schema + synthetic seed (also mounted into the Postgres container)
+scripts/          seed.py, evaluate.py
+eval/             tickets.jsonl (labels), results_v1.json and results_v2.json (per-ticket results)
+n8n/              exported workflow
+docs/             screenshots of the n8n workflow runs
+tests/            offline pytest suite
+```

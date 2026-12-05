@@ -1,0 +1,115 @@
+{
+  "name": "ticketpilot - triage and escalate",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ticket",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "0b7c1d2e-0001-4a00-9000-000000000001",
+      "name": "Ticket webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "webhookId": "0b7c1d2e-0001-4a00-9000-0000000000aa"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5000/triage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": { "timeout": 60000 }
+      },
+      "id": "0b7c1d2e-0002-4a00-9000-000000000002",
+      "name": "Call /triage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.priority }}",
+              "rightValue": "high",
+              "operator": { "type": "string", "operation": "equals" }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.needs_human }}",
+              "rightValue": "",
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "0b7c1d2e-0003-4a00-9000-000000000003",
+      "name": "High priority or needs human?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5000/escalations",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "0b7c1d2e-0004-4a00-9000-000000000004",
+      "name": "Log escalation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 180]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { route: 'escalated', triage: $('Call /triage').item.json } }}",
+        "options": {}
+      },
+      "id": "0b7c1d2e-0005-4a00-9000-000000000005",
+      "name": "Respond escalated",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 180]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { route: 'automatic', triage: $json } }}",
+        "options": {}
+      },
+      "id": "0b7c1d2e-0006-4a00-9000-000000000006",
+      "name": "Respond automatic",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [720, 420]
+    }
+  ],
+  "connections": {
+    "Ticket webhook": { "main": [[{ "node": "Call /triage", "type": "main", "index": 0 }]] },
+    "Call /triage": { "main": [[{ "node": "High priority or needs human?", "type": "main", "index": 0 }]] },
+    "High priority or needs human?": {
+      "main": [
+        [{ "node": "Log escalation", "type": "main", "index": 0 }],
+        [{ "node": "Respond automatic", "type": "main", "index": 0 }]
+      ]
+    },
+    "Log escalation": { "main": [[{ "node": "Respond escalated", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {}
+}

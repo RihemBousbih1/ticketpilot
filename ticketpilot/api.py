@@ -67,6 +67,7 @@ def triage_ticket():
         "cache_hits": meta.get("cache_hits", 0),
         "recovered_errors": meta.get("recovered_errors", 0),          # Groq malformed generations retried
         "final_answer_reminder": meta.get("final_answer_reminder", False),
+        "handoff_reason": meta.get("handoff_reason"),
         "category": result["category"],
         "priority": result["priority"],
         "needs_human": result["needs_human"],

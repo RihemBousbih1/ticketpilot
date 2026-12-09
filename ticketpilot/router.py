@@ -11,12 +11,8 @@ Anything that looks even slightly like a machine ID counts as "complex": when in
 the main model is used.
 """
 
-import re
-
 from ticketpilot import config
-
-# VM-102, fr-202, "VM 102", "VM102": all count as a machine ID.
-MACHINE_ID_PATTERN = re.compile(r"\b(?:VM|FR)\s?-?\s?\d+", re.IGNORECASE)
+from ticketpilot.tools import MACHINE_ID_PATTERN  # VM-102, fr-202, "VM 102", "VM102"
 
 
 def ticket_type(ticket_text: str) -> str:

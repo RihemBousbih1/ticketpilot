@@ -1,5 +1,7 @@
 """The tools the agent can call: their JSON schemas (sent to the LLM) and their Python code."""
 
+import re
+
 from ticketpilot import db
 
 SITES = ["Paris-La-Defense", "Lyon-Part-Dieu", "Lille-Europe", "Nantes-Gare", "Bordeaux-Campus"]
@@ -80,6 +82,22 @@ TOOL_SCHEMAS = [
         },
     },
 ]
+
+
+# A machine ID in free text: VM-102, fr-202, "VM 102", "VM102" all mean the same machine.
+MACHINE_ID_PATTERN = re.compile(r"\b(VM|FR)\s?-?\s?(\d+)", re.IGNORECASE)
+
+
+def normalize_machine_id(value) -> str:
+    """Canonical form of a machine ID ("vm 102" -> "VM-102"), or the trimmed upper-case text if it is not one."""
+    text = str(value or "").strip()
+    match = MACHINE_ID_PATTERN.fullmatch(text)
+    return f"{match.group(1).upper()}-{match.group(2)}" if match else text.upper()
+
+
+def machine_ids_in_text(text: str) -> set:
+    """All machine IDs written in a ticket, in canonical form."""
+    return {f"{prefix.upper()}-{number}" for prefix, number in MACHINE_ID_PATTERN.findall(text or "")}
 
 
 def get_machine_status(machine_id: str, get_machine=None) -> dict:

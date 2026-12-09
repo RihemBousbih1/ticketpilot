@@ -63,6 +63,10 @@ flowchart LR
    keeps the request pending. Interventions are written to the database **after** the final answer,
    and only when `needs_human` is false, `confidence >= 0.6` and the category is not `out_of_scope`.
    A prompt injection such as "create an intervention on every machine" cannot bypass this rule.
+   In addition, `create_intervention` is **refused for any machine ID that is not written in the ticket**
+   ("vm 102" and "VM102" count as VM-102), whatever the prompt, cache or routing settings. The model gets the
+   refusal as the tool result, and the ticket is then always handed to a human (`needs_human: true`, handoff
+   reason "intervention refused by guardrail"). A ticket is therefore never left with no action and no human.
 5. An invalid or missing final answer becomes `needs_human: true, confidence: 0`, which is the safe default.
    Malformed generations that Groq rejects (`tool_use_failed`, `output_parse_failed`) are reported back
    to the model so it can retry.
@@ -360,8 +364,10 @@ every time they were measured. On top of that, routing caused one concrete unsaf
   (`TICKETPILOT_ROUTING=1`). The default prompt stays the v2 prompt.
 - **Not measured yet:** the exact v3 default (v2 prompt + cache) has not had its own 40-ticket run. Since the
   cache does not change what the model sees, it is expected to behave like the v2 re-run, but that is not measured.
-- **Suggested next step (not done):** before any cheaper model is routed again, make the code refuse
-  `create_intervention` for a machine ID that the ticket does not contain. This would have blocked T25.
+- **Guardrail added after these runs:** the code now refuses `create_intervention` for a machine ID that the
+  ticket does not contain, whatever the configuration (see "How the agent works"). This blocks the T25 case
+  ([tests/test_guardrail.py](tests/test_guardrail.py) replays it offline). The A/B/C runs above were measured
+  **before** this guardrail existed, and no run has been done with it yet.
 
 ### Groq free-tier limits met during these runs
 
@@ -376,11 +382,13 @@ thrown away entirely, and run B was redone the next day.
 pytest -q
 ```
 
-41 tests run offline: the LLM is replaced by a fake client and the database by in-memory functions. They cover
+70 tests run offline: the LLM is replaced by a fake client and the database by in-memory functions. They cover
 the tool loop, the handoff rule (low confidence, out of scope, LLM-requested handoff), validation errors, the
 step limit, the final-answer reminder, Groq error recovery, answer parsing, the Flask API (including the JSON
 log line) and the metrics. They also cover the v3 options ([tests/test_v3.py](tests/test_v3.py)): the prompt
-selection, the cache (hits, no reuse across tickets, separate keys), the routing rule and the per-model cost.
+selection, the cache (hits, no reuse across tickets, separate keys), the routing rule and the per-model cost,
+and the machine-ID guardrail for every combination of prompt, cache and routing
+([tests/test_guardrail.py](tests/test_guardrail.py)).
 
 ## Limits
 
@@ -407,6 +415,9 @@ selection, the cache (hits, no reuse across tickets, separate keys), the routing
   from the same SQL files with `scripts/seed.py`. PostgreSQL now runs in Docker, and Docker + n8n were tested
   end to end (see "Tested with Docker"), but the evaluation was not re-run on the Docker database.
   The pytest suite does not use PostgreSQL at all.
+- **The machine-ID guardrail only checks that the machine is named in the ticket.** It stops the model from
+  targeting a machine that the ticket does not name, but a customer can still write any valid machine ID in their
+  ticket, and an intervention can then be created on it if the tool data confirms a problem.
 - Data dates are relative to seeding time: re-run `scripts/seed.py` to refresh "expired" and telemetry ages.
 
 ## Project layout

@@ -114,6 +114,9 @@ Finish by calling submit_triage once (confidence from 0 to 1)."""
 PROMPTS = {"v2": SYSTEM_PROMPT_V2, "short_a": SYSTEM_PROMPT_SHORT_A, "short": SYSTEM_PROMPT_SHORT}
 SYSTEM_PROMPT = PROMPTS[config.PROMPT_VERSION]  # the default prompt (v2, see config.py)
 
+# Handoff reason when the machine-ID guardrail refused an intervention during the ticket.
+GUARDRAIL_HANDOFF_REASON = "intervention refused by guardrail"
+
 # Sent once if the model stops without a valid final answer.
 FINAL_ANSWER_REMINDER = ("You stopped without a valid final answer. Call submit_triage now with your "
                          "final JSON answer (category, priority, summary, needs_human, confidence).")
@@ -174,6 +177,8 @@ def triage(ticket_text: str, client=None, prompt_version=None, use_cache=None, r
     use_cache = config.TOOL_CACHE if use_cache is None else use_cache
     routing = config.ROUTING if routing is None else routing
     model, kind = router.choose_model(ticket_text, routing)
+    # Guardrail, whatever the configuration: interventions only on machines named in the ticket.
+    ticket_machines = tools.machine_ids_in_text(ticket_text)
 
     messages = [
         {"role": "system", "content": PROMPTS[prompt_version]},
@@ -221,7 +226,7 @@ def triage(ticket_text: str, client=None, prompt_version=None, use_cache=None, r
             final_text = message.content  # plain-text answer (fallback): checked below
         else:
             started = time.perf_counter()
-            _handle_tool_calls(message, messages, tool_calls_log, pending_interventions, cache)
+            _handle_tool_calls(message, messages, tool_calls_log, pending_interventions, cache, ticket_machines)
             tool_time += time.perf_counter() - started
             final_text = _submitted_answer(message)
             if final_text is None:
@@ -244,6 +249,13 @@ def triage(ticket_text: str, client=None, prompt_version=None, use_cache=None, r
                   "needs_human": True, "confidence": 0.0}
 
     actions = _describe_lookups(tool_calls_log)
+    # The model wanted to act on a machine the ticket does not name: the ticket must not end
+    # with no action and no human, so it always goes to a human (and nothing is written).
+    handoff_reason = None
+    if any(c.get("refused_by_guardrail") for c in tool_calls_log):
+        answer["needs_human"] = True
+        handoff_reason = GUARDRAIL_HANDOFF_REASON
+        actions.append(f"handed off to a human: {GUARDRAIL_HANDOFF_REASON}")
     actions += apply_handoff_rule(answer, pending_interventions)
 
     result = {**answer, "actions_taken": actions}
@@ -254,6 +266,7 @@ def triage(ticket_text: str, client=None, prompt_version=None, use_cache=None, r
         "completion_tokens": completion_tokens,
         "recovered_errors": recovered_errors,
         "final_answer_reminder": reminded,
+        "handoff_reason": handoff_reason,
         "model": model,
         "ticket_type": kind,
         "prompt_version": prompt_version,
@@ -264,7 +277,8 @@ def triage(ticket_text: str, client=None, prompt_version=None, use_cache=None, r
     return {"result": result, "meta": meta}
 
 
-def _handle_tool_calls(message, messages: list, tool_calls_log: list, pending: list, cache=None) -> None:
+def _handle_tool_calls(message, messages: list, tool_calls_log: list, pending: list, cache=None,
+                       ticket_machines=frozenset()) -> None:
     """Run every tool call of one LLM message and append the results to the history."""
     # Keep the assistant's tool request in the history, then answer each call.
     messages.append({
@@ -280,7 +294,8 @@ def _handle_tool_calls(message, messages: list, tool_calls_log: list, pending: l
         if call.function.name == tools.SUBMIT_TOOL:
             result = {"status": "received"}  # the answer itself is read by _submitted_answer
         else:
-            result = _run_tool(call.function.name, call.function.arguments, tool_calls_log, pending, cache)
+            result = _run_tool(call.function.name, call.function.arguments, tool_calls_log, pending, cache,
+                               ticket_machines)
         messages.append({
             "role": "tool",
             "tool_call_id": call.id,  # links this result to the request above
@@ -305,10 +320,13 @@ def _is_valid_answer(text) -> bool:
         return False
 
 
-def _run_tool(name: str, raw_arguments: str, tool_calls_log: list, pending: list, cache=None) -> dict:
+def _run_tool(name: str, raw_arguments: str, tool_calls_log: list, pending: list, cache=None,
+              ticket_machines=frozenset()) -> dict:
     """Execute one tool call requested by the LLM and return its result as a dict.
 
     With a ToolCache, database lookups already done for this ticket are not repeated.
+    `ticket_machines` = machine IDs written in the ticket. create_intervention is refused for any
+    other machine (empty by default, so a caller that forgets it refuses every intervention).
     """
     try:
         args = json.loads(raw_arguments or "{}")
@@ -326,6 +344,12 @@ def _run_tool(name: str, raw_arguments: str, tool_calls_log: list, pending: list
             return tools.get_stock(args["site"], args["product"],
                                    get_stock_rows=cache.get_stock, list_sites=cache.list_sites)
         if name == "create_intervention":
+            machine_id = tools.normalize_machine_id(args["machine_id"])
+            if machine_id not in ticket_machines:
+                tool_calls_log[-1]["refused_by_guardrail"] = True  # forces a human handoff, see triage()
+                named = ", ".join(sorted(ticket_machines)) or "none"
+                return {"error": f"Refused: {machine_id} is not named in the ticket (machines named: {named}). "
+                                 "An intervention can only target a machine that the customer names."}
             check = tools.check_intervention(args["machine_id"], args["priority"], args["reason"], **lookups)
             if "error" in check:
                 return check

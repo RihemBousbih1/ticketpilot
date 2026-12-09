@@ -243,23 +243,152 @@ reported by a third-party price tracker in December 2026. Groq's own pricing pag
 them. Real billing may differ, for example because of cached-token discounts. Set `GROQ_PRICE_INPUT_PER_M` and
 `GROQ_PRICE_OUTPUT_PER_M` to the current prices to recompute.
 
+## v3: cost and latency optimizations
+
+Three optimizations were tried, each one measured on its own:
+
+1. **Shorter system prompt** (`--prompt short_a` / `short`): the same rules with the repetitions removed.
+2. **Tool cache** (`--cache`, [ticketpilot/agent.py](ticketpilot/agent.py), `ToolCache`): read-only database
+   lookups (machine status, stock, site list) are kept **for one ticket only** and reused if the same lookup comes
+   again. The model still receives the full result each time, so the cache cannot change what the model sees.
+3. **Model routing** (`--routing`, [ticketpilot/router.py](ticketpilot/router.py)): a fixed rule, with no extra LLM
+   call. A ticket that names no machine (no `VM-xxx` / `FR-xxx`) goes to the smaller `openai/gpt-oss-20b`;
+   the others keep `openai/gpt-oss-120b`. In this set, 15 of the 40 tickets are "simple".
+
+```bash
+python scripts/evaluate.py --sleep 15 --prompt short_a --no-cache --no-routing --output eval/results_v3_step_a_short_prompt.json
+python scripts/evaluate.py --sleep 15 --prompt short_a --cache    --no-routing --output eval/results_v3_step_b_cache.json
+python scripts/evaluate.py --sleep 15 --prompt short_a --cache    --routing    --output eval/results_v3_step_c_cache_routing.json
+python scripts/count_prompt_tokens.py    # prompt size in real tokens, counted by Groq
+```
+
+### Results: A (short prompt) / B (+ cache) / C (+ routing)
+
+All three runs use the same 40 tickets, model `openai/gpt-oss-120b` (plus `openai/gpt-oss-20b` for the 15 simple
+tickets in C only), reasoning effort `low`, temperature 0, a 15 s pause between tickets, a freshly seeded local
+PostgreSQL 16.2 (`pgserver`), the Groq **free** tier, and the same system prompt (`short_a`). Only the cache and
+routing options change between the runs, and the code did not change between B and C (checked with file hashes).
+
+- **A**: 2026-12-08. This file was written before the date field existed, so the date comes from the run log.
+- **B**: 2026-12-09, started 15:23 UTC.
+- **C**: 2026-12-09, started 15:35 UTC.
+
+Per-ticket details: [A](eval/results_v3_step_a_short_prompt.json), [B](eval/results_v3_step_b_cache.json),
+[C](eval/results_v3_step_c_cache_routing.json).
+
+| Metric | A: short prompt | B: + cache | C: + cache + routing |
+|---|---|---|---|
+| Category accuracy | 92.5 % (37 / 40) | 97.5 % (39 / 40) | 90.0 % (36 / 40) |
+| Priority accuracy | 97.5 % (39 / 40) | 92.5 % (37 / 40) | 95.0 % (38 / 40) |
+| Tool-call accuracy (exact set) | 77.5 % (31 / 40) | 82.5 % (33 / 40) | 77.5 % (31 / 40) |
+| Handoff accuracy (`needs_human`) | 92.5 % (37 / 40) | 95.0 % (38 / 40) | 90.0 % (36 / 40) |
+| Tickets fully correct (all 4) | 70.0 % (28 / 40) | 72.5 % (29 / 40) | 65.0 % (26 / 40) |
+| Failed tickets (not fully correct) | 12 | 11 | 14 |
+| Crashed tickets (exception) | 0 | 0 | 0 |
+| Tickets retried after a rate limit (429) | 0 | 0 | 0 |
+| Average latency per ticket | 2.08 s | 2.48 s | 5.71 s |
+| Median latency per ticket | 1.52 s | 1.80 s | 2.35 s |
+| Average tokens per ticket | 1,983 | 2,056 | 2,201 |
+| Average **estimated** cost per ticket | $0.000724 | $0.000748 | $0.000642 |
+
+**Note on noise.** The cache does not change what the model sees, so it cannot change its decisions. The
+accuracy differences between A and B (1 to 2 tickets per metric) are therefore run-to-run noise. The totals hide
+how large that noise is per ticket. Between A and B, 7 tickets change their "fully correct" result (3 get worse,
+4 get better), and 8 tickets change their tool-call result. Running the same v2 code twice (2026-12-05 and
+2026-12-08) gives the same picture: 34 vs 35 fully correct, with 3 tickets changing (T02, T04, T25).
+A vs A2 cannot be used to measure noise, because the prompt differs. Even its 6-ticket gap (28 vs 34) is not
+significant: exact McNemar p = 0.18. **On 40 tickets, differences of a few tickets are not significant**, and
+several runs or a larger set would be needed to confirm any of them.
+
+For reference, the v2 prompt re-run on 2026-12-08 under the same conditions
+([eval/results_v2_rerun.json](eval/results_v2_rerun.json)) reached 87.5 % fully correct (35 / 40), with
+2,387 tokens and $0.000857 per ticket on average.
+
+### What each optimization really changed
+
+**Short prompt (step A): fewer tokens, lower quality, so it is NOT in v3.** Measured by Groq, the prompt went from
+557 tokens (v2) to 372 tokens (`short_a`), and the first request (prompt + tool schemas + ticket) went from 948 to
+763 tokens. Fully correct tickets went from 87.5 % (v2 re-run) to 70 %. The "repetitions" that were removed were
+what made the model follow the rules: it skipped interventions that the data confirmed (T14, T15, T19, T22) and
+looked up machines when the ticket gave no ID (T08, T16).
+
+A second version, `short`, keeps the golden rule and the five tool rules word for word. It has 476 tokens and was
+measured at 85 % fully correct (34 / 40, [eval/results_v3_step_a2_short_prompt.json](eval/results_v3_step_a2_short_prompt.json)),
+with 2,303 tokens per ticket against 2,387 for v2. That is one ticket below v2 for a 3.5 % token saving, so it
+is also left out. This second version was written after looking at the step A errors on the same 40 tickets.
+
+**Cache (A → B): no measurable effect on tokens, cost or quality, which is expected.** All of its hits (10 in B,
+11 in C) come from one place: `create_intervention` checks that the machine exists, and that check reuses the
+`get_machine_status` lookup done just before. The model never repeated the same lookup in these runs. The saving
+is one local database query per intervention ticket. Average tool time per ticket went from 27 ms (A) to 25 ms
+(B), next to about 2 s of LLM time. Because the cache returns exactly the same data, it cannot change the model's
+answers: the differences between A and B (+1 fully correct ticket, +73 tokens, +0.40 s average) are run-to-run
+variation. The extra B latency comes from one ticket, T01 (16.5 s, a slow first connection, with only 0.4 s
+spent in SDK retries). The cache is **kept in v3** because it is safe and saves database work. It does not
+make the agent faster or cheaper in a way these runs can measure.
+
+**Routing (B → C): cheaper, but worse and unsafe, so it is NOT in v3** (`ROUTING` stays off by default).
+- **Cost:** the average dropped from $0.000748 to $0.000642 per ticket (−14 %). On the 15 simple tickets it went
+  from $0.000482 to $0.000142. This comes only from the lower price of gpt-oss-20b (see "About the cost").
+- **Tokens:** tokens per simple ticket went **up**, from 1,304 to 1,527. The small model made extra calls:
+  three times it called a tool named `functions.submit_triage`, which does not exist (T32, T37, T39), and once
+  it looked up made-up machine IDs (T16).
+- **Quality:** fully correct simple tickets fell from 73.3 % (11 / 15) in B to 53.3 % (8 / 15) in C.
+- **Safety:** on T25 ("Rupture de sandwichs à Nantes", no machine ID), the small model **created a real
+  intervention on FR-201, a fridge in Paris**, with `needs_human: false` and confidence 0.9. The handoff rule in
+  code did not stop it, because that rule only checks confidence and category.
+- **Latency:** C was slower (5.71 s on average), but this is **not caused by routing**. Five consecutive tickets
+  (T21–T25) were very slow on **both** models (T22: 73.9 s, of which only 3.1 s were SDK retry waits). On the
+  complex tickets, which use the same model in B and C, the average went from 3.24 s to 6.92 s while the median
+  stayed about the same (2.77 s, then 2.62 s). This points to a slowdown on the Groq or network side during the
+  run. The cause was not measured.
+
+**Is any of this significant on 40 tickets? No.** An exact McNemar test on the per-ticket "fully correct" results
+gives p = 1.00 for A vs B (3 tickets better in A, 4 in B), p = 0.55 for B vs C (7 vs 4) and p = 0.75 for A vs C.
+With 40 tickets, a difference of a few tickets cannot be told apart from run-to-run variation. Proving a change of
+about 5 points would need several runs or many more tickets. The decisions above rely on what each change is,
+not on the scores alone. The cache cannot change the answers. The short prompts and the routing lowered the scores
+every time they were measured. On top of that, routing caused one concrete unsafe action (T25).
+
+### What v3 contains
+
+- **Kept:** the tool cache (on by default, `TICKETPILOT_TOOL_CACHE`); per-model cost estimates; the per-ticket
+  `model`, `ticket_type`, `cache_hits`, `llm_time_ms` and `tool_time_ms` in the results and in the API log line;
+  and an evaluation script that retries a ticket after a rate limit (429) or a connection error instead of
+  counting it as a model error, and stops cleanly if the daily quota runs out.
+- **Available but off by default:** the short prompts (`TICKETPILOT_PROMPT=short` or `short_a`) and routing
+  (`TICKETPILOT_ROUTING=1`). The default prompt stays the v2 prompt.
+- **Not measured yet:** the exact v3 default (v2 prompt + cache) has not had its own 40-ticket run. Since the
+  cache does not change what the model sees, it is expected to behave like the v2 re-run, but that is not measured.
+- **Suggested next step (not done):** before any cheaper model is routed again, make the code refuse
+  `create_intervention` for a machine ID that the ticket does not contain. This would have blocked T25.
+
+### Groq free-tier limits met during these runs
+
+The free tier allows 8,000 tokens per minute and **200,000 tokens per day for each model**. The daily limit does
+not appear in the rate-limit headers. One 40-ticket run uses about 80,000–95,000 tokens on gpt-oss-120b, so only
+two full runs fit in 24 hours. A first attempt at run B on 2026-12-08 hit the daily limit after 9 tickets. It was
+thrown away entirely, and run B was redone the next day.
+
 ## Tests
 
 ```bash
 pytest -q
 ```
 
-29 tests run offline: the LLM is replaced by a fake client and the database by in-memory functions. They cover
+41 tests run offline: the LLM is replaced by a fake client and the database by in-memory functions. They cover
 the tool loop, the handoff rule (low confidence, out of scope, LLM-requested handoff), validation errors, the
 step limit, the final-answer reminder, Groq error recovery, answer parsing, the Flask API (including the JSON
-log line) and the metrics.
+log line) and the metrics. They also cover the v3 options ([tests/test_v3.py](tests/test_v3.py)): the prompt
+selection, the cache (hits, no reuse across tickets, separate keys), the routing rule and the per-model cost.
 
 ## Limits
 
 - **The same 40 tickets were used for both development and evaluation.** They were used for smoke tests while
   building the agent, then to decide the v2 corrections, and then to measure v2. The corrections are general
   rules, but they were still chosen by looking at errors on this same set. **The v2 scores are therefore
-  optimistic**, and a new, unseen ticket set is needed to know the real accuracy.
+  optimistic**, and a new, unseen ticket set is needed to know the real accuracy. The same applies to v3:
+  the `short` prompt and the decisions to keep or drop each optimization were based on these same 40 tickets.
 - **Small, synthetic, self-labeled dataset.** 40 tickets written by the same author as the prompt is not a
   benchmark. A real evaluation needs real (anonymized) tickets labeled by support agents, and several runs to
   measure the variation between runs.
@@ -283,10 +412,10 @@ log line) and the metrics.
 ## Project layout
 
 ```
-ticketpilot/      agent.py, tools.py, db.py, api.py, config.py, logging_utils.py, evaluation.py
+ticketpilot/      agent.py, tools.py, db.py, api.py, config.py, logging_utils.py, evaluation.py, router.py
 db/               schema + synthetic seed (also mounted into the Postgres container)
-scripts/          seed.py, evaluate.py
-eval/             tickets.jsonl (labels), results_v1.json and results_v2.json (per-ticket results)
+scripts/          seed.py, evaluate.py, count_prompt_tokens.py
+eval/             tickets.jsonl (labels), results_*.json (per-ticket results of every run: v1, v2, v2 re-run, v3 steps)
 n8n/              exported workflow
 docs/             screenshots of the n8n workflow runs
 tests/            offline pytest suite

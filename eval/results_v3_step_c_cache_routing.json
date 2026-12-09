@@ -1,0 +1,1776 @@
+{
+  "metrics": {
+    "tickets": 40,
+    "category_accuracy": 0.9,
+    "priority_accuracy": 0.95,
+    "tool_call_accuracy": 0.775,
+    "handoff_accuracy": 0.9,
+    "fully_correct": 0.65,
+    "avg_latency_s": 5.71,
+    "median_latency_s": 2.35,
+    "avg_cost_usd": 0.000642,
+    "avg_tokens": 2201,
+    "model": "openai/gpt-oss-120b",
+    "variant": {
+      "prompt_version": "short_a",
+      "use_cache": true,
+      "routing": true
+    },
+    "prompt_sha256": "03fdf8ad63449a5c",
+    "started_at_utc": "2026-12-09T15:35:31+00:00",
+    "groq_tier": "free",
+    "sleep_s": 15.0,
+    "reasoning_effort": "low",
+    "crashed_tickets": 0,
+    "tickets_retried_after_rate_limit": 0,
+    "small_model": "openai/gpt-oss-20b",
+    "by_ticket_type": {
+      "simple": {
+        "tickets": 15,
+        "category_accuracy": 0.867,
+        "priority_accuracy": 0.933,
+        "tool_call_accuracy": 0.667,
+        "handoff_accuracy": 0.867,
+        "fully_correct": 0.533,
+        "avg_latency_s": 3.7,
+        "median_latency_s": 1.47,
+        "avg_cost_usd": 0.000142,
+        "avg_tokens": 1527
+      },
+      "complex": {
+        "tickets": 25,
+        "category_accuracy": 0.92,
+        "priority_accuracy": 0.96,
+        "tool_call_accuracy": 0.84,
+        "handoff_accuracy": 0.92,
+        "fully_correct": 0.72,
+        "avg_latency_s": 6.92,
+        "median_latency_s": 2.62,
+        "avg_cost_usd": 0.000942,
+        "avg_tokens": 2605
+      }
+    }
+  },
+  "tickets": [
+    {
+      "id": "T01",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 2.62,
+      "cost_usd": 0.0010322999999999999,
+      "tokens": 2876,
+      "llm_calls": 4,
+      "recovered_errors": 1,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 1,
+      "llm_time_ms": 2520,
+      "tool_time_ms": 27,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "high",
+        "summary": "VM-102 shows error screen and will not dispense; error code indicates motor fault, high priority intervention required.",
+        "needs_human": false,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of VM-102",
+          "created intervention #3 on VM-102 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T02",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 3.52,
+      "cost_usd": 0.00106796,
+      "tokens": 2938,
+      "llm_calls": 5,
+      "recovered_errors": 2,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 1,
+      "llm_time_ms": 3464,
+      "tool_time_ms": 22,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "high",
+        "summary": "VM-103 at Lyon-Part-Dieu is offline.",
+        "needs_human": false,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of VM-103",
+          "created intervention #4 on VM-103 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T03",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.08,
+      "cost_usd": 0.0006926400000000001,
+      "tokens": 1864,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 1054,
+      "tool_time_ms": 25,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "summary": "User reports VM-101 not dispensing drinks; telemetry shows machine status ok, so human follow‑up is required.",
+        "needs_human": true,
+        "confidence": 0.8,
+        "actions_taken": [
+          "checked status of VM-101"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T04",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.93,
+      "cost_usd": 0.00067002,
+      "tokens": 1830,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 906,
+      "tool_time_ms": 25,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "summary": "User reports VM-105 in Nantes as out of service, but system shows it is under maintenance.",
+        "needs_human": false,
+        "confidence": 0.9,
+        "actions_taken": [
+          "checked status of VM-105"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T05",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 2.91,
+      "cost_usd": 0.0010763399999999998,
+      "tokens": 2930,
+      "llm_calls": 4,
+      "recovered_errors": 1,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 1,
+      "llm_time_ms": 2854,
+      "tool_time_ms": 25,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "high",
+        "summary": "Fridge FR-203 in Lille is offline with a black screen and no lights.",
+        "needs_human": false,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of FR-203",
+          "created intervention #5 on FR-203 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T06",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.51,
+      "cost_usd": 0.0010680499999999999,
+      "tokens": 2921,
+      "llm_calls": 3,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 1,
+      "llm_time_ms": 1447,
+      "tool_time_ms": 32,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "high",
+        "summary": "FR-205 reports a door open error and temperature of 9.2°C, requiring urgent technician intervention.",
+        "needs_human": false,
+        "confidence": 0.95,
+        "actions_taken": [
+          "checked status of FR-205",
+          "created intervention #6 on FR-205 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T07",
+      "lang": "en",
+      "category_ok": false,
+      "priority_ok": false,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.89,
+      "cost_usd": 0.00061687,
+      "tokens": 1715,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 864,
+      "tool_time_ms": 30,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "The machine ID VM-999 is unknown, cannot determine issue.",
+        "needs_human": true,
+        "confidence": 0.9,
+        "actions_taken": [
+          "checked status of VM-999"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T08",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.66,
+      "cost_usd": 9.375e-05,
+      "tokens": 893,
+      "llm_calls": 1,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 663,
+      "tool_time_ms": 0,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "summary": "The user reports a vending machine at Nantes station is not working, but no machine ID was provided.",
+        "needs_human": true,
+        "confidence": 0.6,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T09",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.53,
+      "cost_usd": 0.0006889099999999999,
+      "tokens": 1855,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 1497,
+      "tool_time_ms": 30,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "medium",
+        "summary": "User reports frozen touchscreen on VM-104 in Lille, but machine status appears normal.",
+        "needs_human": true,
+        "confidence": 0.7,
+        "actions_taken": [
+          "checked status of VM-104"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T10",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 2.6,
+      "cost_usd": 0.00112952,
+      "tokens": 3166,
+      "llm_calls": 5,
+      "recovered_errors": 2,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 1,
+      "llm_time_ms": 2550,
+      "tool_time_ms": 25,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "machine_fault",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "high",
+        "summary": "VM-102 reports error code E42_MOTOR, making strange noise and not accepting selections.",
+        "needs_human": false,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of VM-102",
+          "created intervention #7 on VM-102 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T11",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 3.55,
+      "cost_usd": 0.0010270900000000003,
+      "tokens": 2851,
+      "llm_calls": 3,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 1,
+      "llm_time_ms": 3503,
+      "tool_time_ms": 27,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "summary": "Fridge FR-202 is at 11.5 °C, causing the salad to be warm.",
+        "needs_human": false,
+        "confidence": 0.98,
+        "actions_taken": [
+          "checked status of FR-202",
+          "created intervention #8 on FR-202 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T12",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": false,
+      "tools_ok": true,
+      "latency_s": 1.56,
+      "cost_usd": 0.0006993100000000001,
+      "tokens": 1875,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 1532,
+      "tool_time_ms": 25,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "medium",
+        "summary": "Customer reports drinks are not fresh in fridge FR-201, but telemetry shows temperature at 4.1 °C, which is within normal range.",
+        "needs_human": false,
+        "confidence": 0.8,
+        "actions_taken": [
+          "checked status of FR-201"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T13",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.77,
+      "cost_usd": 0.00068379,
+      "tokens": 1851,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 1750,
+      "tool_time_ms": 23,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "medium",
+        "summary": "Customer reports fridge FR-204 feels warm, but telemetry shows temperature at 3.8°C.",
+        "needs_human": true,
+        "confidence": 0.8,
+        "actions_taken": [
+          "checked status of FR-204"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T14",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": false,
+      "latency_s": 0.94,
+      "cost_usd": 0.0006579800000000001,
+      "tokens": 1820,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 914,
+      "tool_time_ms": 25,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "summary": "Fridge FR-202 is showing 11.5°C, which is above the safe limit.",
+        "needs_human": false,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of FR-202"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T15",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": false,
+      "latency_s": 1.38,
+      "cost_usd": 0.0006528800000000001,
+      "tokens": 1808,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 1356,
+      "tool_time_ms": 27,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "summary": "FR-205 fridge reports error and temperature 9.2°C, products not cold.",
+        "needs_human": false,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of FR-205"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T16",
+      "lang": "fr",
+      "category_ok": false,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": false,
+      "latency_s": 1.81,
+      "cost_usd": 0.000261675,
+      "tokens": 2751,
+      "llm_calls": 3,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 1762,
+      "tool_time_ms": 50,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "medium",
+        "summary": "The user reports a hot fridge in Lille but no machine ID was provided, so we cannot verify the issue.",
+        "needs_human": true,
+        "confidence": 0.6,
+        "actions_taken": [
+          "checked status of FR-?",
+          "checked status of FR-201"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T17",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": false,
+      "latency_s": 1.01,
+      "cost_usd": 0.00064669,
+      "tokens": 1795,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 978,
+      "tool_time_ms": 27,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "temperature_issue",
+        "priority": "high",
+        "summary": "FR-203 is offline and cannot confirm temperature, indicating a high priority temperature issue.",
+        "needs_human": false,
+        "confidence": 0.97,
+        "actions_taken": [
+          "checked status of FR-203"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T18",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 5.62,
+      "cost_usd": 0.001382,
+      "tokens": 3900,
+      "llm_calls": 4,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 1,
+      "llm_time_ms": 5537,
+      "tool_time_ms": 52,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "summary": "No salads available in FR-201 at Paris-La-Defense (quantity 0).",
+        "needs_human": false,
+        "confidence": 0.95,
+        "actions_taken": [
+          "checked status of FR-201",
+          "checked stock of salad at Paris-La-Defense",
+          "created intervention #9 on FR-201 (medium)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T19",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": false,
+      "tools_ok": true,
+      "latency_s": 2.92,
+      "cost_usd": 0.00143413,
+      "tokens": 4005,
+      "llm_calls": 5,
+      "recovered_errors": 1,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 1,
+      "llm_time_ms": 2870,
+      "tool_time_ms": 50,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "high",
+        "summary": "Customer reported an expired sandwich from fridge FR-202 in Lyon.",
+        "needs_human": true,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of FR-202",
+          "checked stock of sandwich at Lyon-Part-Dieu",
+          "intervention on FR-202 NOT created: ticket handed off to a human"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T20",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 3.77,
+      "cost_usd": 0.00016372499999999998,
+      "tokens": 1760,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 3751,
+      "tool_time_ms": 24,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "low",
+        "needs_human": false,
+        "expected_tools": [
+          "get_stock"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "low",
+        "summary": "There are 15 yogurts available at Nantes station, all fresh.",
+        "needs_human": false,
+        "confidence": 0.95,
+        "actions_taken": [
+          "checked stock of yogurt at Nantes-Gare"
+        ],
+        "tools_called": [
+          "get_stock"
+        ]
+      }
+    },
+    {
+      "id": "T21",
+      "lang": "fr",
+      "category_ok": false,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": false,
+      "latency_s": 17.28,
+      "cost_usd": 0.00108293,
+      "tokens": 2935,
+      "llm_calls": 4,
+      "recovered_errors": 1,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 1,
+      "llm_time_ms": 17217,
+      "tool_time_ms": 28,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "machine_fault",
+        "priority": "high",
+        "summary": "VM-103 in Lyon is offline and cannot dispense water.",
+        "needs_human": false,
+        "confidence": 0.97,
+        "actions_taken": [
+          "checked status of VM-103",
+          "created intervention #10 on VM-103 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T22",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 73.88,
+      "cost_usd": 0.0017228800000000002,
+      "tokens": 4804,
+      "llm_calls": 5,
+      "recovered_errors": 1,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 1,
+      "llm_time_ms": 73797,
+      "tool_time_ms": 49,
+      "sdk_retries": 3,
+      "sdk_retry_wait_s": 3.12,
+      "infra_retries": 0,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "high",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "high",
+        "summary": "Expired yogurt reported at FR-201 in Paris-La-Defense.",
+        "needs_human": false,
+        "confidence": 1.0,
+        "actions_taken": [
+          "checked status of FR-201",
+          "checked stock of yogurt at Paris-La-Defense",
+          "created intervention #11 on FR-201 (high)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T23",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 26.49,
+      "cost_usd": 0.00140191,
+      "tokens": 3935,
+      "llm_calls": 5,
+      "recovered_errors": 1,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 1,
+      "llm_time_ms": 26408,
+      "tool_time_ms": 47,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "needs_human": false,
+        "expected_tools": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "summary": "Chips are out of stock at vending machine VM-104 in Lille.",
+        "needs_human": false,
+        "confidence": 1.0,
+        "actions_taken": [
+          "checked status of VM-104",
+          "checked stock of chips at Lille-Europe",
+          "created intervention #12 on VM-104 (medium)"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "get_stock",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T24",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 11.66,
+      "cost_usd": 0.000159825,
+      "tokens": 1741,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 11632,
+      "tool_time_ms": 26,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "low",
+        "needs_human": false,
+        "expected_tools": [
+          "get_stock"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "low",
+        "summary": "Sandwiches are available at Lille Europe with 10 items in stock and no expiry concerns.",
+        "needs_human": false,
+        "confidence": 0.95,
+        "actions_taken": [
+          "checked stock of sandwich at Lille-Europe"
+        ],
+        "tools_called": [
+          "get_stock"
+        ]
+      }
+    },
+    {
+      "id": "T25",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": false,
+      "tools_ok": false,
+      "latency_s": 20.35,
+      "cost_usd": 0.000246375,
+      "tokens": 2715,
+      "llm_calls": 3,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 20276,
+      "tool_time_ms": 48,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_stock"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "summary": "Sandwiches are out of stock at Nantes-Gare.",
+        "needs_human": false,
+        "confidence": 0.9,
+        "actions_taken": [
+          "checked stock of sandwich at Nantes-Gare",
+          "created intervention #13 on FR-201 (medium)"
+        ],
+        "tools_called": [
+          "get_stock",
+          "create_intervention"
+        ]
+      }
+    },
+    {
+      "id": "T26",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 6.68,
+      "cost_usd": 0.00102504,
+      "tokens": 2854,
+      "llm_calls": 4,
+      "recovered_errors": 1,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 6629,
+      "tool_time_ms": 49,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status",
+          "get_stock"
+        ]
+      },
+      "got": {
+        "category": "stock_issue",
+        "priority": "medium",
+        "summary": "Customer reports water out of stock but system shows sufficient quantity.",
+        "needs_human": true,
+        "confidence": 0.9,
+        "actions_taken": [
+          "checked status of VM-101",
+          "checked stock of water at Paris-La-Defense"
+        ],
+        "tools_called": [
+          "get_machine_status",
+          "get_stock"
+        ]
+      }
+    },
+    {
+      "id": "T27",
+      "lang": "fr",
+      "category_ok": false,
+      "priority_ok": true,
+      "needs_human_ok": false,
+      "tools_ok": true,
+      "latency_s": 3.74,
+      "cost_usd": 0.000163875,
+      "tokens": 1762,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 3708,
+      "tool_time_ms": 27,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "stock_issue",
+        "priority": "low",
+        "needs_human": false,
+        "expected_tools": [
+          "get_stock"
+        ]
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "There are 18 units of water available at Bordeaux Campus.",
+        "needs_human": true,
+        "confidence": 0.95,
+        "actions_taken": [
+          "checked stock of water at Bordeaux-Campus"
+        ],
+        "tools_called": [
+          "get_stock"
+        ]
+      }
+    },
+    {
+      "id": "T28",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 2.7,
+      "cost_usd": 0.00092397,
+      "tokens": 2603,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 2673,
+      "tool_time_ms": 23,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "summary": "Customer was double-charged for a coffee on VM-101 and requests a refund.",
+        "needs_human": true,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of VM-101"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T29",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 3.57,
+      "cost_usd": 0.0006871200000000002,
+      "tokens": 1868,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 3546,
+      "tool_time_ms": 26,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "summary": "Customer paid 2.50 EUR at VM-102 but did not receive product; machine reports error.",
+        "needs_human": true,
+        "confidence": 0.97,
+        "actions_taken": [
+          "checked status of VM-102"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T30",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.22,
+      "cost_usd": 7.740000000000001e-05,
+      "tokens": 837,
+      "llm_calls": 1,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 1222,
+      "tool_time_ms": 0,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "summary": "Customer reports card being refused at all machines in Lille.",
+        "needs_human": true,
+        "confidence": 0.95,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T31",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 2.31,
+      "cost_usd": 0.00065803,
+      "tokens": 1819,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 2291,
+      "tool_time_ms": 23,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "summary": "Customer reports card was charged without the fridge door opening.",
+        "needs_human": true,
+        "confidence": 0.9,
+        "actions_taken": [
+          "checked status of FR-204"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T32",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": false,
+      "latency_s": 1.42,
+      "cost_usd": 0.00017475,
+      "tokens": 1817,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 1419,
+      "tool_time_ms": 0,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "summary": "The customer is requesting a refund for a product not received at Nantes; no machine ID provided, so a human agent should handle the refund process.",
+        "needs_human": true,
+        "confidence": 0.95,
+        "actions_taken": [],
+        "tools_called": [
+          "functions.submit_triage"
+        ]
+      }
+    },
+    {
+      "id": "T33",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 3.63,
+      "cost_usd": 0.00081451,
+      "tokens": 2307,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-120b",
+      "ticket_type": "complex",
+      "cache_hits": 0,
+      "llm_time_ms": 3610,
+      "tool_time_ms": 24,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "needs_human": true,
+        "expected_tools": [
+          "get_machine_status"
+        ]
+      },
+      "got": {
+        "category": "payment_issue",
+        "priority": "medium",
+        "summary": "Contactless payment not working on vending machine VM-104.",
+        "needs_human": true,
+        "confidence": 0.99,
+        "actions_taken": [
+          "checked status of VM-104"
+        ],
+        "tools_called": [
+          "get_machine_status"
+        ]
+      }
+    },
+    {
+      "id": "T34",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 2.4,
+      "cost_usd": 8.34e-05,
+      "tokens": 875,
+      "llm_calls": 2,
+      "recovered_errors": 1,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 2397,
+      "tool_time_ms": 0,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "User requested a poem about vending machines, which is outside the support scope.",
+        "needs_human": true,
+        "confidence": 1.0,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T35",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.11,
+      "cost_usd": 8.107499999999999e-05,
+      "tokens": 850,
+      "llm_calls": 1,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 1112,
+      "tool_time_ms": 0,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "The user is asking about the opening hours of the headquarters, which is outside the scope of vending machine support.",
+        "needs_human": true,
+        "confidence": 1.0,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T36",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.12,
+      "cost_usd": 7.807499999999999e-05,
+      "tokens": 840,
+      "llm_calls": 1,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 1119,
+      "tool_time_ms": 0,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "The user is asking about a job application, which is outside the scope of vending machine support.",
+        "needs_human": true,
+        "confidence": 1.0,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T37",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": false,
+      "latency_s": 2.6,
+      "cost_usd": 0.00016147499999999998,
+      "tokens": 1757,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 2596,
+      "tool_time_ms": 0,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "The request is for weather information, which is outside the scope of vending machine support.",
+        "needs_human": true,
+        "confidence": 1.0,
+        "actions_taken": [],
+        "tools_called": [
+          "functions.submit_triage"
+        ]
+      }
+    },
+    {
+      "id": "T38",
+      "lang": "en",
+      "category_ok": true,
+      "priority_ok": false,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 1.47,
+      "cost_usd": 0.00014257499999999998,
+      "tokens": 1697,
+      "llm_calls": 3,
+      "recovered_errors": 1,
+      "final_answer_reminder": true,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 1465,
+      "tool_time_ms": 0,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "medium",
+        "summary": "Agent could not produce a valid answer (no JSON object found).",
+        "needs_human": true,
+        "confidence": 0.0,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    },
+    {
+      "id": "T39",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": false,
+      "latency_s": 1.42,
+      "cost_usd": 0.000159525,
+      "tokens": 1755,
+      "llm_calls": 2,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 1423,
+      "tool_time_ms": 0,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "The user is asking about installation pricing, which is outside the supported categories.",
+        "needs_human": true,
+        "confidence": 1.0,
+        "actions_taken": [],
+        "tools_called": [
+          "functions.submit_triage"
+        ]
+      }
+    },
+    {
+      "id": "T40",
+      "lang": "fr",
+      "category_ok": true,
+      "priority_ok": true,
+      "needs_human_ok": true,
+      "tools_ok": true,
+      "latency_s": 0.79,
+      "cost_usd": 7.95e-05,
+      "tokens": 850,
+      "llm_calls": 1,
+      "recovered_errors": 0,
+      "final_answer_reminder": false,
+      "model": "openai/gpt-oss-20b",
+      "ticket_type": "simple",
+      "cache_hits": 0,
+      "llm_time_ms": 793,
+      "tool_time_ms": 0,
+      "sdk_retries": 0,
+      "sdk_retry_wait_s": 0.0,
+      "infra_retries": 0,
+      "expected": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "needs_human": true,
+        "expected_tools": []
+      },
+      "got": {
+        "category": "out_of_scope",
+        "priority": "low",
+        "summary": "The user is asking about a lost parking ticket, which is outside the scope of vending machine and fridge support.",
+        "needs_human": true,
+        "confidence": 1.0,
+        "actions_taken": [],
+        "tools_called": []
+      }
+    }
+  ]
+}

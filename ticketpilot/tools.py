@@ -82,24 +82,28 @@ TOOL_SCHEMAS = [
 ]
 
 
-def get_machine_status(machine_id: str) -> dict:
-    """Tool: status of one machine, or an error the LLM can read."""
-    machine = db.get_machine(machine_id)
+def get_machine_status(machine_id: str, get_machine=None) -> dict:
+    """Tool: status of one machine, or an error the LLM can read.
+
+    `get_machine` replaces db.get_machine (the agent passes a cached version, see agent.py).
+    """
+    machine = (get_machine or db.get_machine)(machine_id)
     if machine is None:
         return {"error": f"Unknown machine_id '{machine_id}'."}
     return machine
 
 
-def get_stock(site: str, product: str) -> dict:
+def get_stock(site: str, product: str, get_stock_rows=None, list_sites=None) -> dict:
     """Tool: stock of a product at a site. If nothing matches, list the valid sites."""
-    rows = db.get_stock(site, product)
+    rows = (get_stock_rows or db.get_stock)(site, product)
     if not rows:
         # Give the LLM what it needs to correct itself on its next call.
-        return {"items": [], "message": "No match.", "known_sites": db.list_sites(), "known_products": PRODUCTS}
+        return {"items": [], "message": "No match.", "known_sites": (list_sites or db.list_sites)(),
+                "known_products": PRODUCTS}
     return {"items": rows}
 
 
-def check_intervention(machine_id: str, priority: str, reason: str) -> dict:
+def check_intervention(machine_id: str, priority: str, reason: str, get_machine=None) -> dict:
     """Validate the arguments of create_intervention WITHOUT writing to the database.
 
     The agent writes the intervention only at the end, after the human handoff rule
@@ -109,6 +113,6 @@ def check_intervention(machine_id: str, priority: str, reason: str) -> dict:
         return {"error": f"priority must be one of {PRIORITIES}."}
     if not reason or not reason.strip():
         return {"error": "reason must not be empty."}
-    if db.get_machine(machine_id) is None:
+    if (get_machine or db.get_machine)(machine_id) is None:
         return {"error": f"Unknown machine_id '{machine_id}'."}
     return {"ok": True}

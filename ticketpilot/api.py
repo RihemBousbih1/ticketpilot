@@ -48,20 +48,23 @@ def triage_ticket():
     latency_ms = round((time.perf_counter() - start) * 1000)
 
     meta = outcome["meta"]
-    cost = config.estimate_cost(meta["prompt_tokens"], meta["completion_tokens"])
+    model = meta.get("model", config.MODEL)
+    cost = config.estimate_cost(meta["prompt_tokens"], meta["completion_tokens"], model)
     result = outcome["result"]
 
     # One structured log line per request: what a monitoring dashboard would read.
     logger.info("triage", extra={"fields": {
         "ticket_id": ticket_id,
         "latency_ms": latency_ms,
-        "model": config.MODEL,
+        "model": model,
+        "ticket_type": meta.get("ticket_type"),
         "llm_calls": meta["llm_calls"],
         "prompt_tokens": meta["prompt_tokens"],
         "completion_tokens": meta["completion_tokens"],
         "total_tokens": meta["prompt_tokens"] + meta["completion_tokens"],
         "estimated_cost_usd": round(cost, 6),
         "tools_called": meta["tools_called"],
+        "cache_hits": meta.get("cache_hits", 0),
         "recovered_errors": meta.get("recovered_errors", 0),          # Groq malformed generations retried
         "final_answer_reminder": meta.get("final_answer_reminder", False),
         "category": result["category"],

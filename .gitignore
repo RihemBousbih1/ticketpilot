@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 .env
 logs/
+# Incomplete evaluation runs (may contain raw API error messages)
+eval/*.partial.json

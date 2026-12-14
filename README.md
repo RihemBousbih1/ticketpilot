@@ -178,6 +178,63 @@ python scripts/evaluate.py --sleep 15 --output eval/results_v2.json
 The script also records, for each ticket, the number of LLM calls, the malformed generations recovered,
 whether the final-answer reminder was used, and the automatic retries of the Groq SDK with their waiting time.
 
+A ticket that hits a rate limit (429) or a connection error is retried after a pause and never counted as a model
+error. If the Groq daily quota runs out, the run stops, saves the finished tickets to `<output>.partial.json`,
+and can be finished later: re-seed the database, then run the same command with `--resume`. Resuming is refused
+if the settings (prompt, cache, routing, model, pause...) differ. The final file has the same format either way,
+and its `segments` list shows when each part ran.
+
+### Headline result: default configuration (v3)
+
+The configuration used by default: v2 prompt, tool cache on, machine-ID guardrail, no routing.
+Run on **2026-12-14, 14:34–14:47 UTC**, model `openai/gpt-oss-120b`, Groq **free** tier, reasoning effort
+`low`, temperature 0, 15 s pause between tickets, freshly seeded local PostgreSQL 16.2 (`pgserver`), same 40 tickets.
+The run went through in **one segment**: it was never stopped by the daily quota and did not need `--resume`.
+Per-ticket details: [eval/results_v3_default.json](eval/results_v3_default.json).
+
+```bash
+python scripts/evaluate.py --sleep 15 --prompt v2 --cache --no-routing --groq-tier free --output eval/results_v3_default.json
+```
+
+| Metric | v3 default (2026-12-14) |
+|---|---|
+| Category accuracy | 97.5 % (39 / 40) |
+| Priority accuracy | 100 % (40 / 40) |
+| Tool-call accuracy (exact set) | 97.5 % (39 / 40) |
+| Handoff accuracy (`needs_human`) | 97.5 % (39 / 40) |
+| Tickets fully correct (all 4) | 92.5 % (37 / 40) |
+| Failed tickets (not fully correct) | 3 (T21, T25, T29) |
+| Crashed tickets | 0 |
+| Tickets retried by the evaluation script after a 429 ¹ | 0 |
+| Automatic retries inside the Groq SDK ¹ | 14 (84 s of waiting, T18–T27) |
+| Average latency per ticket (includes the SDK waits) | 5.63 s |
+| Average latency per ticket without the SDK waits | 3.53 s |
+| **Median latency per ticket** (most representative) | **2.17 s** |
+| Average tokens per ticket | 2,471 |
+| Average **estimated** cost per ticket | $0.000884 |
+
+¹ Two different kinds of retry. The **Groq SDK** retries a failed request by itself (on HTTP 429, 408/409,
+5xx and connection errors) and the wait counts in the ticket's latency. The **evaluation script** retries a whole
+ticket only if the SDK gives up and the error reaches it. "0" counts only the script-level retries.
+
+How to read it:
+
+- **Errors.** T21 is classified `machine_fault` instead of `stock_issue` (an offline machine with no water, the
+  same defensible answer as in v2). T25 has `needs_human` false although the ticket names no machine. T29 (a
+  refund ticket) skipped `get_machine_status`, which v2 also did.
+- **Latency: use the median (2.17 s).** The average (5.63 s) includes 14 automatic retries inside the Groq SDK,
+  6 s each, on 8 tickets in a row (T18–T27): 84 s out of 225 s of total latency. Without these waits the average
+  is 3.53 s. The median is barely affected by them, so it is the most representative figure for a typical ticket.
+  The status code of the SDK retries was not logged, so their cause (most likely the 8,000 tokens per minute limit)
+  is not proven. Latency is measured per ticket, from the start of the ticket to its answer.
+- **Compared with the v2 re-run** (2026-12-08, same prompt, no cache, no guardrail): 37 vs 35 fully correct.
+  T02, T22 and T28 are right only in v3, T25 only in the v2 re-run. That is exact McNemar p = 0.62, **not
+  significant**, the same run-to-run noise as described under the A/B/C table. Tokens (2,471 vs 2,387) and cost
+  ($0.000884 vs $0.000857) are also within the variation between runs. The cache cannot change the answers.
+  The guardrail never fired in this run, because no intervention was requested on a machine that the ticket does not
+  name. So this run shows that the default configuration **keeps v2's quality**. It does not show a gain.
+- As with every result here, these 40 tickets were also used during development (see "Limits").
+
 ### Results: v1 and v2 side by side
 
 Both runs: 2026-12-05, model `openai/gpt-oss-120b`, reasoning effort `low`, temperature 0, same 40 tickets,
@@ -268,6 +325,9 @@ python scripts/count_prompt_tokens.py    # prompt size in real tokens, counted b
 
 ### Results: A (short prompt) / B (+ cache) / C (+ routing)
 
+*Experiment history: how each optimization was measured on its own. For the configuration actually used by default,
+see "Headline result" above.*
+
 All three runs use the same 40 tickets, model `openai/gpt-oss-120b` (plus `openai/gpt-oss-20b` for the 15 simple
 tickets in C only), reasoning effort `low`, temperature 0, a 15 s pause between tickets, a freshly seeded local
 PostgreSQL 16.2 (`pgserver`), the Groq **free** tier, and the same system prompt (`short_a`). Only the cache and
@@ -289,7 +349,7 @@ Per-ticket details: [A](eval/results_v3_step_a_short_prompt.json), [B](eval/resu
 | Tickets fully correct (all 4) | 70.0 % (28 / 40) | 72.5 % (29 / 40) | 65.0 % (26 / 40) |
 | Failed tickets (not fully correct) | 12 | 11 | 14 |
 | Crashed tickets (exception) | 0 | 0 | 0 |
-| Tickets retried after a rate limit (429) | 0 | 0 | 0 |
+| Tickets retried by the evaluation script after a 429 ² | 0 | 0 | 0 |
 | Average latency per ticket | 2.08 s | 2.48 s | 5.71 s |
 | Median latency per ticket | 1.52 s | 1.80 s | 2.35 s |
 | Average tokens per ticket | 1,983 | 2,056 | 2,201 |
@@ -303,6 +363,9 @@ how large that noise is per ticket. Between A and B, 7 tickets change their "ful
 A vs A2 cannot be used to measure noise, because the prompt differs. Even its 6-ticket gap (28 vs 34) is not
 significant: exact McNemar p = 0.18. **On 40 tickets, differences of a few tickets are not significant**, and
 several runs or a larger set would be needed to confirm any of them.
+
+² Script-level retries only. The Groq SDK's own automatic retries are not counted here: there were 0 in A,
+1 in B (0.4 s, T01) and 3 in C (3.1 s, T22). They are included in the latencies.
 
 For reference, the v2 prompt re-run on 2026-12-08 under the same conditions
 ([eval/results_v2_rerun.json](eval/results_v2_rerun.json)) reached 87.5 % fully correct (35 / 40), with
@@ -362,12 +425,12 @@ every time they were measured. On top of that, routing caused one concrete unsaf
   counting it as a model error, and stops cleanly if the daily quota runs out.
 - **Available but off by default:** the short prompts (`TICKETPILOT_PROMPT=short` or `short_a`) and routing
   (`TICKETPILOT_ROUTING=1`). The default prompt stays the v2 prompt.
-- **Not measured yet:** the exact v3 default (v2 prompt + cache) has not had its own 40-ticket run. Since the
-  cache does not change what the model sees, it is expected to behave like the v2 re-run, but that is not measured.
+- **Measured:** the v3 default (v2 prompt + cache + guardrail) had its own 40-ticket run on 2026-12-14
+  (see "Headline result").
 - **Guardrail added after these runs:** the code now refuses `create_intervention` for a machine ID that the
   ticket does not contain, whatever the configuration (see "How the agent works"). This blocks the T25 case
   ([tests/test_guardrail.py](tests/test_guardrail.py) replays it offline). The A/B/C runs above were measured
-  **before** this guardrail existed, and no run has been done with it yet.
+  **before** this guardrail existed. The default-configuration run includes it, but it never fired there.
 
 ### Groq free-tier limits met during these runs
 
@@ -376,19 +439,26 @@ not appear in the rate-limit headers. One 40-ticket run uses about 80,000–95,0
 two full runs fit in 24 hours. A first attempt at run B on 2026-12-08 hit the daily limit after 9 tickets. It was
 thrown away entirely, and run B was redone the next day.
 
+On 2026-12-14 the headers showed a limit of **100 requests** (`x-ratelimit-limit-requests`) instead of 1,000.
+A full run makes about 100 requests, so `--resume` was added in case the run stopped on that limit. The
+default-configuration run made 98 LLM requests plus 14 automatic SDK retries without being stopped, so how this
+limit is counted is not clear. It was not investigated further.
+
 ## Tests
 
 ```bash
 pytest -q
 ```
 
-70 tests run offline: the LLM is replaced by a fake client and the database by in-memory functions. They cover
+77 tests run offline: the LLM is replaced by a fake client and the database by in-memory functions. They cover
 the tool loop, the handoff rule (low confidence, out of scope, LLM-requested handoff), validation errors, the
 step limit, the final-answer reminder, Groq error recovery, answer parsing, the Flask API (including the JSON
 log line) and the metrics. They also cover the v3 options ([tests/test_v3.py](tests/test_v3.py)): the prompt
 selection, the cache (hits, no reuse across tickets, separate keys), the routing rule and the per-model cost,
 and the machine-ID guardrail for every combination of prompt, cache and routing
-([tests/test_guardrail.py](tests/test_guardrail.py)).
+([tests/test_guardrail.py](tests/test_guardrail.py)). [tests/test_evaluate_resume.py](tests/test_evaluate_resume.py)
+checks `--resume`: an interrupted run, resumed, gives the same results and file format as an uninterrupted one,
+and resuming is refused when the prompt, cache, routing or model differ.
 
 ## Limits
 
@@ -426,7 +496,7 @@ and the machine-ID guardrail for every combination of prompt, cache and routing
 ticketpilot/      agent.py, tools.py, db.py, api.py, config.py, logging_utils.py, evaluation.py, router.py
 db/               schema + synthetic seed (also mounted into the Postgres container)
 scripts/          seed.py, evaluate.py, count_prompt_tokens.py
-eval/             tickets.jsonl (labels), results_*.json (per-ticket results of every run: v1, v2, v2 re-run, v3 steps)
+eval/             tickets.jsonl (labels), results_*.json (per-ticket results of every run: v1, v2, v2 re-run, v3 steps, v3 default)
 n8n/              exported workflow
 docs/             screenshots of the n8n workflow runs
 tests/            offline pytest suite
